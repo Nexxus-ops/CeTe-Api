@@ -18,7 +18,15 @@ using CeTe.Identity.Application.Services;
 using CeTe.Sales.Application.Services;
 namespace CeTe.Sales.Application.Internal.CommandServices;
 
-public sealed class SalesCommandService(ISalesRepository repository, IUnitOfWork unitOfWork, ICurrentUser user, IInventoryFacade inventory, ICompanyQueryService companies, ISalesQueryService queries, ISaleDispatchPolicy dispatches) : ISalesCommandService
+public sealed class SalesCommandService(
+    ISalesRepository repository,
+    IUnitOfWork unitOfWork,
+    ICurrentUser user,
+    IInventoryFacade inventory,
+    ICompanyQueryService companies,
+    ISalesQueryService queries,
+    ISaleDispatchPolicy dispatches,
+    ISaleConfirmedHandler saleConfirmedHandler) : ISalesCommandService
 {
     public Task<SaleResult> Checkout(ConfirmSaleCommand input) => unitOfWork.Transaction<SaleResult>(async () =>
     {
@@ -45,12 +53,13 @@ public sealed class SalesCommandService(ISalesRepository repository, IUnitOfWork
             lines.Add(line);
             repository.AddLine(line);
         }
-        sale.Confirm(lines);
+        var saleConfirmed = sale.Confirm(lines);
         repository.AddSale(sale);
         repository.AddPayment(new Payment(sale.Id, input.PaymentMethod, new Money(sale.TotalAmount)));
         var tenant = await companies.CurrentCompany();
         var warehouse = await inventory.GetWarehouse(warehouseId);
         repository.AddReceipt(new SalesReceipt(sale, tenant.Name, tenant.Ruc, warehouse.Address, user.Username));
+        saleConfirmedHandler.Handle(saleConfirmed);
         await unitOfWork.Save();
         return await queries.SaleView(new GetSaleByIdQuery(sale.Id));
     });

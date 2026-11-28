@@ -48,6 +48,8 @@ El incremento AV2 utiliza **C# con ASP.NET Core, Entity Framework Core y Postgre
 
 ## Arquitectura y Estructura del Proyecto
 
+Las [decisiones de arquitectura](docs/architecture-decisions.md) explican la integración entre ventas e inventario, la persistencia con PostgreSQL y el uso de eventos de dominio.
+
 El backend se organiza como un monolito modular con cinco contextos de negocio activos. Cada contexto contiene sus modelos, contratos, casos de uso y adaptadores HTTP y de persistencia.
 
 | Contexto | Responsabilidad |
@@ -159,6 +161,8 @@ Registrar una empresa desde el frontend para crear su primera cuenta administrad
 Cada entorno inicia con sus propios datos. Las cuentas de demostración se crean mediante el flujo de registro.
 
 ## Documentación y Contratos del API
+
+Scalar documenta los permisos, parámetros, cuerpos y resultados de crear una compra, registrar una recepción, confirmar una venta y consultar su boleta. Los ejemplos usan identificadores ficticios. Para probarlos, usa el producto y el almacén de tu propia empresa, junto con un UUID nuevo para cada venta.
 
 Scalar es la referencia interactiva de los endpoints. Los recursos protegidos utilizan `Authorization: Bearer <token>`. El encabezado `Accept-Language: es-419` permite recibir errores de negocio en español; el idioma predeterminado es inglés.
 

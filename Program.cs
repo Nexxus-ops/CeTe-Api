@@ -1,4 +1,5 @@
 using CeTe.Shared.Application.Services;
+using CeTe.Infrastructure.OpenApi;
 using System.Text;
 using System.Threading.RateLimiting;
 using CeTe.Shared.Interfaces.REST;
@@ -37,6 +38,7 @@ builder.Services.AddScoped<CeTe.Logistics.Domain.Repositories.ILogisticsReposito
 builder.Services.AddScoped<CeTe.Inventory.Application.Services.IInventoryCommandService, CeTe.Inventory.Application.Internal.CommandServices.InventoryCommandService>();
 builder.Services.AddScoped<CeTe.Inventory.Application.Services.IInventoryQueryService, CeTe.Inventory.Application.Internal.QueryServices.InventoryQueryService>();
 builder.Services.AddScoped<CeTe.Sales.Application.Services.ISalesCommandService, CeTe.Sales.Application.Internal.CommandServices.SalesCommandService>();
+builder.Services.AddScoped<CeTe.Sales.Application.Services.ISaleConfirmedHandler, CeTe.Notifications.Infrastructure.ACL.RecordSaleConfirmation>();
 builder.Services.AddScoped<CeTe.Sales.Application.Services.ISalesQueryService, CeTe.Sales.Application.Internal.QueryServices.SalesQueryService>();
 builder.Services.AddScoped<CeTe.Procurement.Application.Services.IProcurementCommandService, CeTe.Procurement.Application.Internal.CommandServices.ProcurementCommandService>();
 builder.Services.AddScoped<CeTe.Procurement.Application.Services.IProcurementQueryService, CeTe.Procurement.Application.Internal.QueryServices.ProcurementQueryService>();
@@ -52,10 +54,7 @@ builder.Services.AddScoped<CeTe.Identity.Application.Services.ITokenService, CeT
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
 {
     options.InvalidModelStateResponseFactory = context => new Microsoft.AspNetCore.Mvc.UnprocessableEntityObjectResult(
-        new
-        {
-            message = "Invalid request."
-        });
+        new ApiError("Invalid request."));
 });
 builder.Services.AddScoped<CeTe.Reporting.Application.Services.IReportingQueryService, CeTe.Reporting.Infrastructure.Persistence.EFC.ReportingQueryService>();
 builder.Services.AddEndpointsApiExplorer();
@@ -64,6 +63,7 @@ builder.Services.AddSwaggerGen(options =>
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "CeTe API", Version = "0.2.0", Description = "Inventory, procurement, sales receipts and dispatches. Sign in to obtain a Bearer token. Tenant isolation and role checks apply to protected endpoints." });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT", Description = "Session token returned by authentication/sign-in." });
     options.AddSecurityRequirement(document => new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("Bearer", document)] = [] });
+    options.OperationFilter<CoreOperationDocumentation>();
 });
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy.WithOrigins((builder.Configuration["Cors:Origins"] ?? "http://localhost:5173").Split(',', StringSplitOptions.TrimEntries)).AllowAnyMethod().AllowAnyHeader()));
 builder.Services.AddHttpClient("rates", c => { c.BaseAddress = new Uri("https://open.er-api.com/"); c.Timeout = TimeSpan.FromSeconds(8); });
