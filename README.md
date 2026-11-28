@@ -18,7 +18,7 @@ Este repositorio contiene "el **RESTful API de CeTe**", una plataforma SaaS B2B 
 La API proporciona autenticación, reglas de negocio y persistencia para inventario, abastecimiento, ventas, boletas y despachos. 
 El incremento AV2 utiliza **C# con ASP.NET Core, Entity Framework Core y PostgreSQL**, con ejecución local y publicación mediante Docker.
 
-**Documentación pública:** [CeTe API - Swagger](https://cete-api-av2.onrender.com/swagger).
+**Documentación interactiva:** Scalar en `/scalar/v1`. En el despliegue de Render, el enlace histórico [CeTe API - Documentación](https://cete-api-av2.onrender.com/swagger) redirige a Scalar al publicar esta revisión.
 **Estado del servicio:** [CeTe API - Health](https://cete-api-av2.onrender.com/health).
 
 ## Características Principales
@@ -33,7 +33,7 @@ El incremento AV2 utiliza **C# con ASP.NET Core, Entity Framework Core y Postgre
 * **Anulación de Ventas:** Reposición de stock una sola vez y reversión del pago registrado, con validación de ventas asociadas a despachos.
 * **Coordinación de Despachos:** Asociación exclusiva de ventas, validación de recursos ocupados, transiciones de estado e incidencias.
 * **Indicadores e Integración Externa:** Métricas de ventas e inventario por empresa y consulta de referencia USD/PEN mediante ExchangeRate-API.
-* **Documentación Interactiva:** Swagger con autenticación Bearer y endpoint de salud que comprueba la conexión a PostgreSQL.
+* **Documentación Interactiva:** Scalar con autenticación Bearer y endpoint de salud que comprueba la conexión a PostgreSQL.
 
 ## Stack Tecnológico
 
@@ -41,7 +41,7 @@ El incremento AV2 utiliza **C# con ASP.NET Core, Entity Framework Core y Postgre
 * **Persistencia:** Entity Framework Core 10 con Npgsql.
 * **Base de Datos:** PostgreSQL 17.
 * **Autenticación:** JWT Bearer y hash de contraseñas.
-* **Documentación:** OpenAPI y Swagger UI.
+* **Documentación:** OpenAPI y Scalar.
 * **Contenedores:** Docker y Docker Compose.
 * **Alojamiento Actual:** API Docker y PostgreSQL administrado en Render.
 * **Verificación:** Comprobaciones de dominio en C#, pruebas HTTP en Python y flujo integrado con el frontend.
@@ -142,7 +142,7 @@ docker compose up -d --build
 
 Accesos locales:
 
-* **Swagger:** [http://localhost:5080/swagger](http://localhost:5080/swagger)
+* **Scalar:** [http://localhost:5080/scalar/v1](http://localhost:5080/scalar/v1)
 * **API:** `http://localhost:5080/api/v1`
 * **Salud y PostgreSQL:** [http://localhost:5080/health](http://localhost:5080/health)
 
@@ -160,7 +160,7 @@ Cada entorno inicia con sus propios datos. Las cuentas de demostración se crean
 
 ## Documentación y Contratos del API
 
-Swagger es la referencia ejecutable de los endpoints. Los recursos protegidos utilizan `Authorization: Bearer <token>`. El encabezado `Accept-Language: es-419` permite recibir errores de negocio en español; el idioma predeterminado es inglés.
+Scalar es la referencia interactiva de los endpoints. Los recursos protegidos utilizan `Authorization: Bearer <token>`. El encabezado `Accept-Language: es-419` permite recibir errores de negocio en español; el idioma predeterminado es inglés.
 
 **Prefijo de recursos:** `/api/v1`.
 
@@ -199,7 +199,7 @@ Para preparar otro entorno:
 
 1. Crear los recursos desde el repositorio y revisar el plan seleccionado.
 2. Configurar conexión de PostgreSQL, clave JWT y orígenes CORS del frontend.
-3. Comprobar `/health` y `/swagger` en la URL pública.
+3. Comprobar `/health` y `/scalar/v1` en la URL pública.
 4. Configurar `VITE_PLATFORM_API_URL` del frontend con la URL HTTPS de la API.
 5. Verificar el recorrido integrado de registro, recepción, venta y boleta.
 

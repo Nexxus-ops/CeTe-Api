@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 var connection = builder.Configuration.GetConnectionString("CeTe");
@@ -80,9 +81,13 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseSwagger();
-app.UseSwaggerUI();
+app.MapScalarApiReference(options => options
+    .WithTitle("CeTe API Reference")
+    .WithOpenApiRoutePattern("/swagger/{documentName}/swagger.json"));
+app.MapGet("/swagger", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
+app.MapGet("/swagger/index.html", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
 if (builder.Configuration.GetValue<bool>("Database:Initialize")) { using var scope = app.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<CeTeDb>(); await db.Database.EnsureCreatedAsync(); }
-app.MapGet("/", () => Results.Redirect("/swagger"));
+app.MapGet("/", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
 app.MapGet("/health", async (CeTeDb db) => { var healthy = await db.Database.CanConnectAsync(); return Results.Json(new { status = healthy ? "healthy" : "unavailable", service = "CeTe API", version = "0.2.0" }, statusCode: healthy ? 200 : 503); });
 app.MapControllers();
 app.Run();
