@@ -13,35 +13,26 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
         catch (BusinessException error)
         {
             context.Response.StatusCode = error.Status;
-            await context.Response.WriteAsJsonAsync(new
-            {
-                message = ErrorLanguage.Translate(error.Message, context)
-            });
+            await context.Response.WriteAsJsonAsync(new ApiError(ErrorLanguage.Translate(error.Message, context)));
         }
         catch (Exception error) when (IsConcurrencyConflict(error))
         {
             context.Response.StatusCode = 409;
-            await context.Response.WriteAsJsonAsync(new
-            {
-                message = ErrorLanguage.Translate("Concurrent operation. Refresh and retry.", context)
-            });
+            await context.Response.WriteAsJsonAsync(new ApiError(
+                ErrorLanguage.Translate("Concurrent operation. Refresh and retry.", context)));
         }
         catch (DbUpdateException)
         {
             context.Response.StatusCode = 409;
-            await context.Response.WriteAsJsonAsync(new
-            {
-                message = ErrorLanguage.Translate("The operation conflicts with current data. Refresh and retry.", context)
-            });
+            await context.Response.WriteAsJsonAsync(new ApiError(
+                ErrorLanguage.Translate("The operation conflicts with current data. Refresh and retry.", context)));
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             logger.LogError(error, "Request failed");
             context.Response.StatusCode = 500;
-            await context.Response.WriteAsJsonAsync(new
-            {
-                message = ErrorLanguage.Translate("The operation could not be completed.", context)
-            });
+            await context.Response.WriteAsJsonAsync(new ApiError(
+                ErrorLanguage.Translate("The operation could not be completed.", context)));
         }
     }
 
