@@ -1,3 +1,4 @@
+using CeTe.Sales.Domain.Model.Events;
 using CeTe.Shared.Domain.Model;
 using CeTe.Shared.Domain.ValueObjects;
 namespace CeTe.Sales.Domain.Model.Aggregates;
@@ -36,7 +37,7 @@ public sealed class Sale : TenantEntity
         Status = "DRAFT";
     }
 
-    public void Confirm(IEnumerable<SaleLine> lines)
+    public SaleConfirmed Confirm(IEnumerable<SaleLine> lines)
     {
         Rules.Require(Status == "DRAFT", "Sale already confirmed.", 409);
         var details = lines.ToList();
@@ -44,6 +45,7 @@ public sealed class Sale : TenantEntity
         Rules.Require(details.All(line => line.SaleId == Id && line.Quantity > 0 && line.UnitPrice >= 0), "Invalid sale lines.");
         TotalAmount = Rules.Money(details.Sum(line => line.Quantity * line.UnitPrice));
         Status = "COMPLETED";
+        return new SaleConfirmed(Id);
     }
 
     public void Cancel()

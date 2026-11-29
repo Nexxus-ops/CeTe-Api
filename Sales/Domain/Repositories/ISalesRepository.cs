@@ -4,7 +4,7 @@ namespace CeTe.Sales.Domain.Repositories;
 
 public interface ISalesRepository
 {
-    Task<List<Sale>> Sales();
+    Task<List<Sale>> Sales(DateTimeOffset? fromInclusive, DateTimeOffset? toExclusive);
     Task<Sale?> FindSale(Guid id);
     Task<List<SaleLine>> Lines(Guid saleId);
     Task<List<Payment>> Payments(Guid saleId);

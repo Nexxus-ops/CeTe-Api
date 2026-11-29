@@ -32,6 +32,8 @@ public static class ErrorLanguage
         ["Description is required."] = "La descripción es obligatoria.",
         ["Invalid purchase."] = "Los datos de compra no son válidos.",
         ["Purchase already received."] = "La compra ya fue recibida.",
+        ["Use YYYY-MM-DD for sale dates."] = "Usa el formato AAAA-MM-DD para las fechas de venta.",
+        ["The start date must be on or before the end date."] = "La fecha inicial debe ser anterior o igual a la fecha final.",
         ["Quantity exceeds the pending receipt."] = "La cantidad supera la recepción pendiente.",
         ["Enter a valid email address."] = "Ingresa un correo electrónico válido.",
         ["Password must contain between 10 and 128 characters."] = "La contraseña debe tener entre 10 y 128 caracteres.",

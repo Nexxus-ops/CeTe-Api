@@ -19,7 +19,8 @@ public sealed class SalesQueryService(ISalesRepository repository) : ISalesQuery
 
     public async Task<SaleResult[]> Sales(GetSalesQuery query)
     {
-        var sales = (await repository.Sales()).OrderByDescending(sale => sale.CreatedAt);
+        var sales = (await repository.Sales(query.FromInclusive, query.ToExclusive))
+            .OrderByDescending(sale => sale.CreatedAt).ThenBy(sale => sale.Id);
         var results = new List<SaleResult>();
         foreach (var sale in sales)
             results.Add(await SaleView(new GetSaleByIdQuery(sale.Id)));
