@@ -6,6 +6,7 @@ import urllib.request
 import urllib.error
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from threading import Barrier
 
 BASE = os.environ.get('CETE_API_URL', 'http://127.0.0.1:5080/api/v1')
@@ -54,6 +55,16 @@ def run():
     created = request('POST', '/sales', sale, token)
     request('POST', '/sales', sale, token)
     assert created['totalAmount'] == 25 and stock()[p['id']] == 8
+    lima = timezone(timedelta(hours=-5))
+    sale_day = datetime.fromisoformat(created['createdAt'].replace('Z', '+00:00')).astimezone(lima).date()
+    previous_day = sale_day - timedelta(days=1)
+    selected_sales = request('GET', f'/sales?from={sale_day}&to={sale_day}', token=token)
+    assert [result['id'] for result in selected_sales] == [sale['id']]
+    assert request('GET', f'/sales?to={previous_day}', token=token) == []
+    assert request('GET', f'/sales?from={sale_day}', token=other) == []
+    request('GET', '/sales?from=2026-02-30', token=token, expected=422)
+    request('GET', f'/sales?from={sale_day}&to={previous_day}', token=token, expected=422)
+    print('PASS: sales history date bounds, validation and company isolation.')
     receipt = request('GET', f'/sales/{sale["id"]}/receipt', token=token)
     assert receipt['total'] == 25 and receipt['address'] == 'Test warehouse, Lima'
     request('PUT', f'/inventory/{p["id"]}', {'sku': 'SKU-A', 'name': 'Updated product', 'quantity': 8, 'unitPrice': 99}, token)

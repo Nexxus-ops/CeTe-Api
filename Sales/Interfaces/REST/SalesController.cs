@@ -4,8 +4,11 @@ using CeTe.Sales.Application.Services;
 using CeTe.Sales.Interfaces.REST.Resources;
 using CeTe.Sales.Interfaces.REST.Transform;
 using CeTe.Shared.Interfaces.REST;
+using CeTe.Shared.Domain.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel;
+using System.Globalization;
 
 namespace CeTe.Sales.Interfaces.REST;
 
@@ -18,7 +21,23 @@ public sealed class SalesController(
     ISalesQueryService queries) : ControllerBase
 {
     [HttpGet]
-    public Task<SaleResult[]> GetAll() => queries.Sales(new GetSalesQuery());
+    [EndpointSummary("List your company's sales history")]
+    [EndpointDescription("Use optional from and to in YYYY-MM-DD. Each date includes the full day in Lima (UTC-05:00). Omit both to list all sales. Example: ?from=2026-11-28&to=2026-11-28.")]
+    [ProducesResponseType<SaleResult[]>(StatusCodes.Status200OK, "application/json", Description = "Matching sales, newest first. An empty array means no matches.")]
+    [ProducesResponseType<ApiError>(StatusCodes.Status401Unauthorized, Description = "A valid session is required.")]
+    [ProducesResponseType<ApiError>(StatusCodes.Status422UnprocessableEntity, "application/json", Description = "The date format is invalid or from is later than to.")]
+    public Task<SaleResult[]> GetAll(
+        [FromQuery, Description("First day to include in Lima, for example 2026-11-28.")] string? from,
+        [FromQuery, Description("Last day to include in Lima, for example 2026-11-28.")] string? to) =>
+        queries.Sales(GetSalesQuery.ForLimaDates(ParseDate(from), ParseDate(to)));
+
+    private static DateOnly? ParseDate(string? value)
+    {
+        if (value is null) return null;
+        if (DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+            return date;
+        throw new BusinessException("Use YYYY-MM-DD for sale dates.", 422);
+    }
 
     [HttpPost]
     [Authorize(Roles = "Admin,Sales")]

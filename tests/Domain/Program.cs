@@ -9,6 +9,7 @@ using CeTe.Inventory.Domain.Model.Aggregates;
 using CeTe.Logistics.Domain.Model.Aggregates;
 using CeTe.Procurement.Domain.Model.Aggregates;
 using CeTe.Sales.Domain.Model.Aggregates;
+using CeTe.Sales.Domain.Model.Queries;
 static void Reject(Action operation)
 {
     try
@@ -29,6 +30,12 @@ static void Equal(decimal expected, decimal actual)
 }
 
 var stock = new StockBalance();
+var saleDay = new DateOnly(2026, 11, 28);
+var saleRange = GetSalesQuery.ForLimaDates(saleDay, saleDay);
+if (saleRange.FromInclusive != new DateTimeOffset(2026, 11, 28, 5, 0, 0, TimeSpan.Zero) ||
+    saleRange.ToExclusive != new DateTimeOffset(2026, 11, 29, 5, 0, 0, TimeSpan.Zero))
+    throw new Exception("The sales day must start and end at midnight in Lima.");
+Reject(() => GetSalesQuery.ForLimaDates(saleDay.AddDays(1), saleDay));
 Reject(() => stock.Receive(0));
 Reject(() => stock.Receive(-1));
 stock.Receive(10);
